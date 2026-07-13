@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Account — Clover Lane</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<main>
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <h1>Join Clover Lane 🌷</h1>
+      <p class="sub">Create an account to save your details and track orders.</p>
+
+      <div class="form-error-banner" id="errorBanner"></div>
+
+      <form id="signupForm" novalidate>
+        <div class="field">
+          <label for="name">Full name</label>
+          <input type="text" id="name" required>
+          <div class="field-error" id="nameError">Please enter your name.</div>
+        </div>
+        <div class="field">
+          <label for="email">Email address</label>
+          <input type="email" id="email" required>
+          <div class="field-error" id="emailError">Please enter a valid email.</div>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" required>
+          <div class="field-error" id="passwordError">Password must be at least 6 characters.</div>
+        </div>
+        <div class="field">
+          <label for="confirmPassword">Confirm password</label>
+          <input type="password" id="confirmPassword" required>
+          <div class="field-error" id="confirmError">Passwords don't match.</div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+      </form>
+
+      <p class="auth-switch">Already have an account? <a href="login.html">Log in</a></p>
+    </div>
+  </div>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script>
+  renderHeader();
+  renderPetals(6);
+  renderFooter();
+
+  if (currentUser()) window.location.href = 'account.html';
+
+  const form = document.getElementById('signupForm');
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    let valid = true;
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const confirm = document.getElementById('confirmPassword').value;
+
+    document.querySelectorAll('.field-error').forEach(el => el.classList.remove('show'));
+    document.getElementById('errorBanner').classList.remove('show');
+
+    if (!name) { document.getElementById('nameError').classList.add('show'); valid = false; }
+    if (!/^\S+@\S+\.\S+$/.test(email)) { document.getElementById('emailError').classList.add('show'); valid = false; }
+    if (password.length < 6) { document.getElementById('passwordError').classList.add('show'); valid = false; }
+    if (password !== confirm) { document.getElementById('confirmError').classList.add('show'); valid = false; }
+    if (!valid) return;
+
+    const result = signUp({ name, email, password });
+    if (!result.ok) {
+      const banner = document.getElementById('errorBanner');
+      banner.textContent = result.error;
+      banner.classList.add('show');
+      return;
+    }
+    showToast('Welcome to Clover Lane, ' + name.split(' ')[0] + '! 🌸');
+    setTimeout(() => window.location.href = 'account.html', 800);
+  });
+</script>
+</body>
+</html>

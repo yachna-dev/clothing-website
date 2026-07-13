@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product — Clover Lane</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<main>
+  <section class="section" style="padding-top:30px;">
+    <div class="breadcrumb" id="breadcrumb"></div>
+    <div class="product-detail" id="productDetail"></div>
+
+    <div class="related-heading section-head">
+      <div>
+        <h2>You might also love</h2>
+        <p>More from the same category.</p>
+      </div>
+    </div>
+    <div class="product-grid" id="relatedGrid"></div>
+  </section>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script>
+  renderHeader('shop');
+  renderPetals(6);
+  renderFooter();
+
+  const id = new URLSearchParams(window.location.search).get('id');
+  const product = getProduct(id);
+
+  if (!product) {
+    document.getElementById('productDetail').innerHTML = `
+      <div class="empty-state" style="grid-column:1/-1;">
+        <div class="big-emoji">🌾</div>
+        <h3>We couldn't find that product</h3>
+        <p><a href="shop.html" class="btn btn-primary" style="margin-top:14px;">Back to shop</a></p>
+      </div>`;
+  } else {
+    document.title = product.name + " — Clover Lane";
+    document.getElementById('breadcrumb').innerHTML =
+      `<a href="index.html">Home</a> / <a href="shop.html">Shop</a> / <a href="shop.html?category=${product.category}">${product.category}</a> / ${product.name}`;
+
+    let selectedSize = product.sizes[0];
+    let qty = 1;
+
+    document.getElementById('productDetail').innerHTML = `
+      <div class="product-photo">
+        ${product.badge ? `<span class="badge ${product.badge}">${product.badge}</span>` : ''}
+        ${productMedia(product, true)}
+      </div>
+      <div class="product-info">
+        <span class="cat-tag">${product.category}</span>
+        <h1>${product.name}</h1>
+        <div class="price">$${product.price}</div>
+        <div class="rating-row">★★★★★ <strong>${product.rating}</strong> · loved by cozy people everywhere</div>
+
+        <div class="swatch-row">
+          <span class="swatch" style="background:${product.color}"></span>
+        </div>
+
+        <div>
+          <h4 style="font-size:0.85rem;margin-bottom:8px;">Size</h4>
+          <div class="size-row" id="sizeRow">
+            ${product.sizes.map(s => `<button type="button" class="size-btn ${s === selectedSize ? 'selected' : ''}" data-size="${s}">${s}</button>`).join('')}
+          </div>
+        </div>
+
+        <div class="qty-row">
+          <h4 style="font-size:0.85rem;margin:0;">Quantity</h4>
+          <div class="qty-control">
+            <button type="button" id="qtyMinus">−</button>
+            <span id="qtyDisplay">1</span>
+            <button type="button" id="qtyPlus">+</button>
+          </div>
+        </div>
+
+        <div class="product-actions">
+          <button class="btn btn-primary btn-block" id="addToCartBtn">Add to Cart — $${product.price}</button>
+        </div>
+
+        <p class="product-desc">${product.desc} Made from breathable, easy-care fabric. Machine washable, true to size, and designed to soften with every wear.</p>
+      </div>`;
+
+    document.querySelectorAll('.size-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedSize = btn.dataset.size;
+      });
+    });
+
+    document.getElementById('qtyMinus').addEventListener('click', () => {
+      qty = Math.max(1, qty - 1);
+      document.getElementById('qtyDisplay').textContent = qty;
+    });
+    document.getElementById('qtyPlus').addEventListener('click', () => {
+      qty = Math.min(10, qty + 1);
+      document.getElementById('qtyDisplay').textContent = qty;
+    });
+
+    document.getElementById('addToCartBtn').addEventListener('click', () => {
+      addToCart(product.id, selectedSize, qty);
+      showToast(`${qty} × ${product.name} (${selectedSize}) added to cart 🧺`);
+    });
+
+    // related products
+    const related = PRODUCTS.filter(p => p.category === product.category && p.id !== product.id).slice(0, 4);
+    document.getElementById('relatedGrid').innerHTML = related.map(p => `
+      <div class="polaroid">
+        <span class="tape"></span>
+        ${p.badge ? `<span class="badge ${p.badge}">${p.badge}</span>` : ''}
+        <a href="product.html?id=${p.id}" class="card-link" aria-label="${p.name}"></a>
+        <div class="thumb-wrap">${productMedia(p, true)}</div>
+        <div class="cat-label">${p.category}</div>
+        <h4>${p.name}</h4>
+        <div class="price-row"><span class="price">$${p.price}</span><span class="rating">★ ${p.rating}</span></div>
+      </div>`).join('');
+  }
+</script>
+</body>
+</html>

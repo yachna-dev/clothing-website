@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Cart — Clover Lane</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<main>
+  <div class="page-title-strip">
+    <h1>Your Cart</h1>
+    <p>Take a peek before you check out — every item can be adjusted or removed here.</p>
+  </div>
+
+  <section class="section" style="padding-top:14px;">
+    <div id="cartWrap"></div>
+  </section>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script>
+  renderHeader();
+  renderPetals(6);
+  renderFooter();
+
+  function renderCartPage() {
+    const cart = getCart();
+    const wrap = document.getElementById('cartWrap');
+
+    if (!cart.length) {
+      wrap.innerHTML = `
+        <div class="cart-empty">
+          <div class="big-emoji">🧺</div>
+          <h2>Your cart is feeling a little empty</h2>
+          <p style="color:var(--plum-soft);">Let's find something soft and lovely for you.</p>
+          <a href="shop.html" class="btn btn-primary">Start Shopping</a>
+        </div>`;
+      return;
+    }
+
+    const subtotal = cartTotal();
+    const shipping = subtotal >= 75 ? 0 : 6.5;
+    const total = subtotal + shipping;
+
+    wrap.innerHTML = `
+      <div class="cart-layout">
+        <div class="cart-items" id="cartItems"></div>
+        <aside class="summary-card">
+          <h3>Order Summary</h3>
+          <div class="summary-row"><span>Subtotal (${cartCount()} items)</span><span>$${subtotal.toFixed(2)}</span></div>
+          <div class="summary-row"><span>Shipping</span><span>${shipping === 0 ? 'Free 🌿' : '$' + shipping.toFixed(2)}</span></div>
+          ${shipping > 0 ? `<p style="font-size:0.8rem;color:var(--plum-soft);margin-top:-6px;">Add $${(75 - subtotal).toFixed(2)} more for free shipping!</p>` : ''}
+          <div class="promo-row">
+            <input type="text" placeholder="Promo code">
+            <button class="btn btn-outline-light btn-sm" id="promoBtn">Apply</button>
+          </div>
+          <div class="summary-row total"><span>Total</span><span>$${total.toFixed(2)}</span></div>
+          <button class="btn btn-primary btn-block" id="checkoutBtn">Proceed to Checkout</button>
+          <a href="shop.html" class="btn btn-outline-light btn-block" style="margin-top:10px;">Continue Shopping</a>
+        </aside>
+      </div>`;
+
+    const itemsWrap = document.getElementById('cartItems');
+    itemsWrap.innerHTML = cart.map(item => {
+      const p = getProduct(item.id);
+      if (!p) return '';
+      return `
+      <div class="cart-item">
+        <div class="thumb">${productMedia(p, false)}</div>
+        <div>
+          <h4>${p.name}</h4>
+          <div class="meta">Size: ${item.size} · $${p.price} each</div>
+          <div class="row-actions">
+            <div class="qty-control">
+              <button type="button" class="cartQtyMinus" data-id="${item.id}" data-size="${item.size}">−</button>
+              <span>${item.qty}</span>
+              <button type="button" class="cartQtyPlus" data-id="${item.id}" data-size="${item.size}">+</button>
+            </div>
+            <button class="remove-link" data-id="${item.id}" data-size="${item.size}">Remove</button>
+          </div>
+        </div>
+        <div class="line-price">$${(p.price * item.qty).toFixed(2)}</div>
+      </div>`;
+    }).join('');
+
+    itemsWrap.querySelectorAll('.cartQtyPlus').forEach(btn => btn.addEventListener('click', () => {
+      const cart = getCart();
+      const it = cart.find(i => i.id == btn.dataset.id && i.size === btn.dataset.size);
+      setQty(it.id, it.size, it.qty + 1);
+      renderCartPage();
+    }));
+    itemsWrap.querySelectorAll('.cartQtyMinus').forEach(btn => btn.addEventListener('click', () => {
+      const cart = getCart();
+      const it = cart.find(i => i.id == btn.dataset.id && i.size === btn.dataset.size);
+      if (it.qty <= 1) { removeFromCart(it.id, it.size); }
+      else setQty(it.id, it.size, it.qty - 1);
+      renderCartPage();
+    }));
+    itemsWrap.querySelectorAll('.remove-link').forEach(btn => btn.addEventListener('click', () => {
+      removeFromCart(Number(btn.dataset.id), btn.dataset.size);
+      showToast('Item removed from cart');
+      renderCartPage();
+    }));
+
+    document.getElementById('promoBtn').addEventListener('click', () => {
+      showToast("Hmm, that code doesn't look right — try CLOVER10 next time!");
+    });
+
+    document.getElementById('checkoutBtn').addEventListener('click', () => {
+      if (!currentUser()) {
+        showToast('Please log in to check out');
+        setTimeout(() => window.location.href = 'login.html', 900);
+        return;
+      }
+      const user = currentUser();
+      user.orders = user.orders || [];
+      user.orders.unshift({ date: new Date().toISOString(), items: getCart(), total: total.toFixed(2) });
+      updateCurrentUser({ orders: user.orders });
+      saveCart([]);
+      showToast('Order placed! Thank you for shopping with Clover Lane 🌸');
+      setTimeout(() => window.location.href = 'account.html', 1200);
+    });
+  }
+
+  renderCartPage();
+</script>
+</body>
+</html>

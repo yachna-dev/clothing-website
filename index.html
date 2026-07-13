@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clover Lane — Soft Clothes for Softer Days</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="hero-eyebrow">🌿 New Spring Edit</span>
+      <h1>Wear your <em>happy place</em>, wherever the day takes you.</h1>
+      <p class="lede">Clover Lane makes cottagecore-soft clothing for picnic mornings, market afternoons, and everything cozy in between. Ethically made, endlessly huggable.</p>
+      <div class="hero-ctas">
+        <a href="shop.html" class="btn btn-primary">Shop the Collection</a>
+        <a href="shop.html?category=Dresses" class="btn btn-secondary">Explore Dresses</a>
+      </div>
+    </div>
+    <div class="hero-art">
+      <div class="blob"></div>
+      <div class="floating-card polaroid" style="max-width:260px;margin:0 auto;">
+        <span class="tape"></span>
+        <div class="thumb-wrap" id="heroThumb"></div>
+        <h4 id="heroName"></h4>
+        <div class="cat-label" id="heroCat"></div>
+        <div class="price-row"><span class="price" id="heroPrice"></span><span class="rating">★ 4.8</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <h2>Shop by category</h2>
+        <p>Five little worlds, one soft aesthetic.</p>
+      </div>
+    </div>
+    <div class="category-grid" id="categoryGrid"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <h2>From our moodboard</h2>
+        <p>A little Pinterest board of our favorite pieces this week.</p>
+      </div>
+      <a href="shop.html" class="btn btn-outline-light">View all products</a>
+    </div>
+    <div class="masonry" id="masonryGrid"></div>
+  </section>
+
+  <section class="section" style="text-align:center; padding-bottom:80px;">
+    <h2 style="font-size:1.8rem;">🌸 Cozy is a state of mind 🌸</h2>
+    <p style="max-width:60ch;margin:0 auto;color:var(--plum-soft);">Every Clover Lane piece is designed to feel like your favorite Sunday — unhurried, warm, and just a little bit whimsical.</p>
+  </section>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script>
+  renderHeader('home');
+  renderPetals(14);
+  renderFooter();
+
+  // category grid
+  const catEmoji = { Dresses:"👗", Tops:"👚", Bottoms:"👖", Outerwear:"🧥", Accessories:"👜" };
+  const catGrid = document.getElementById('categoryGrid');
+  CATEGORIES.forEach(cat => {
+    const sample = PRODUCTS.find(p => p.category === cat);
+    const card = document.createElement('a');
+    card.href = `shop.html?category=${encodeURIComponent(cat)}`;
+    card.className = 'category-card';
+    card.innerHTML = `
+      <div class="icon-wrap">${productMedia(sample, false)}</div>
+      <h3>${catEmoji[cat]} ${cat}</h3>
+      <span>${PRODUCTS.filter(p => p.category === cat).length} styles</span>`;
+    catGrid.appendChild(card);
+  });
+
+  // hero floating card
+  const heroProduct = PRODUCTS.find(p => p.id === 6);
+  document.getElementById('heroThumb').innerHTML = productMedia(heroProduct, true);
+  document.getElementById('heroName').textContent = heroProduct.name;
+  document.getElementById('heroCat').textContent = heroProduct.category;
+  document.getElementById('heroPrice').textContent = '$' + heroProduct.price;
+
+  // masonry / pinterest gallery — a curated mix
+  const featuredIds = [1,11,31,41,21,6,32,44,3,22,36,9];
+  const masonry = document.getElementById('masonryGrid');
+  featuredIds.forEach(id => {
+    const p = getProduct(id);
+    const card = document.createElement('div');
+    card.className = 'polaroid';
+    card.innerHTML = `
+      <span class="tape"></span>
+      ${p.badge ? `<span class="badge ${p.badge}">${p.badge}</span>` : ''}
+      <a href="product.html?id=${p.id}" class="card-link" aria-label="${p.name}"></a>
+      <div class="thumb-wrap">${productMedia(p, true)}</div>
+      <div class="cat-label">${p.category}</div>
+      <h4>${p.name}</h4>
+      <div class="price-row"><span class="price">$${p.price}</span><span class="rating">★ ${p.rating}</span></div>`;
+    masonry.appendChild(card);
+  });
+</script>
+</body>
+</html>

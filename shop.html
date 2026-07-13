@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shop All — Clover Lane</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<main>
+  <div class="page-title-strip">
+    <h1>Shop the Collection</h1>
+    <p>50 cozy pieces across 5 little categories. Filter, search, and find your next favorite.</p>
+  </div>
+
+  <section class="section" style="padding-top:14px;">
+    <div class="shop-layout">
+      <aside class="filters">
+        <h3>🌿 Filters</h3>
+
+        <div class="filter-group">
+          <h4>Category</h4>
+          <div id="categoryFilters"></div>
+        </div>
+
+        <div class="filter-group">
+          <h4>Size</h4>
+          <div id="sizeFilters"></div>
+        </div>
+
+        <div class="filter-group">
+          <h4>Max price: $<span id="priceValue">140</span></h4>
+          <input type="range" min="10" max="140" value="140" class="price-range" id="priceRange">
+        </div>
+
+        <div class="filter-group">
+          <h4>Only show</h4>
+          <div id="badgeFilters">
+            <label class="filter-option"><input type="checkbox" value="Bestseller"> Bestsellers</label>
+            <label class="filter-option"><input type="checkbox" value="New"> New arrivals</label>
+            <label class="filter-option"><input type="checkbox" value="Sale"> On sale</label>
+          </div>
+        </div>
+
+        <button class="btn btn-outline-light btn-block" id="clearFilters">Clear all filters</button>
+      </aside>
+
+      <div class="shop-main">
+        <div class="shop-toolbar">
+          <span class="result-count" id="resultCount"></span>
+          <select id="sortSelect">
+            <option value="featured">Sort: Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="rating">Top Rated</option>
+            <option value="name">Name: A–Z</option>
+          </select>
+        </div>
+        <div class="product-grid" id="productGrid"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script>
+  renderHeader('shop');
+  renderPetals(8);
+  renderFooter();
+
+  const params = new URLSearchParams(window.location.search);
+  const state = {
+    categories: params.get('category') ? [params.get('category')] : [],
+    sizes: [],
+    maxPrice: 140,
+    badges: [],
+    search: params.get('search') || '',
+    sort: 'featured'
+  };
+
+  // build category filter checkboxes
+  const catWrap = document.getElementById('categoryFilters');
+  CATEGORIES.forEach(cat => {
+    const label = document.createElement('label');
+    label.className = 'filter-option';
+    label.innerHTML = `<input type="checkbox" value="${cat}" ${state.categories.includes(cat) ? 'checked' : ''}> ${cat}`;
+    label.querySelector('input').addEventListener('change', onFilterChange);
+    catWrap.appendChild(label);
+  });
+
+  // build size filter checkboxes
+  const sizeWrap = document.getElementById('sizeFilters');
+  SIZES.forEach(size => {
+    const label = document.createElement('label');
+    label.className = 'filter-option';
+    label.innerHTML = `<input type="checkbox" value="${size}"> ${size}`;
+    label.querySelector('input').addEventListener('change', onFilterChange);
+    sizeWrap.appendChild(label);
+  });
+
+  document.querySelectorAll('#badgeFilters input').forEach(cb => cb.addEventListener('change', onFilterChange));
+
+  const priceRange = document.getElementById('priceRange');
+  priceRange.addEventListener('input', () => {
+    document.getElementById('priceValue').textContent = priceRange.value;
+    state.maxPrice = Number(priceRange.value);
+    renderGrid();
+  });
+
+  document.getElementById('sortSelect').addEventListener('change', e => {
+    state.sort = e.target.value;
+    renderGrid();
+  });
+
+  document.getElementById('clearFilters').addEventListener('click', () => {
+    state.categories = []; state.sizes = []; state.badges = []; state.maxPrice = 140; state.search = '';
+    document.querySelectorAll('.filters input[type=checkbox]').forEach(cb => cb.checked = false);
+    priceRange.value = 140;
+    document.getElementById('priceValue').textContent = 140;
+    history.replaceState(null, '', 'shop.html');
+    renderGrid();
+  });
+
+  function onFilterChange() {
+    state.categories = Array.from(catWrap.querySelectorAll('input:checked')).map(i => i.value);
+    state.sizes = Array.from(sizeWrap.querySelectorAll('input:checked')).map(i => i.value);
+    state.badges = Array.from(document.querySelectorAll('#badgeFilters input:checked')).map(i => i.value);
+    renderGrid();
+  }
+
+  function matches(p) {
+    if (state.categories.length && !state.categories.includes(p.category)) return false;
+    if (state.sizes.length && !state.sizes.some(s => p.sizes.includes(s))) return false;
+    if (p.price > state.maxPrice) return false;
+    if (state.badges.length && !state.badges.includes(p.badge)) return false;
+    if (state.search) {
+      const q = state.search.toLowerCase();
+      if (!p.name.toLowerCase().includes(q) && !p.category.toLowerCase().includes(q) && !p.desc.toLowerCase().includes(q)) return false;
+    }
+    return true;
+  }
+
+  function sortList(list) {
+    const sorted = [...list];
+    switch (state.sort) {
+      case 'price-asc': sorted.sort((a,b) => a.price - b.price); break;
+      case 'price-desc': sorted.sort((a,b) => b.price - a.price); break;
+      case 'rating': sorted.sort((a,b) => b.rating - a.rating); break;
+      case 'name': sorted.sort((a,b) => a.name.localeCompare(b.name)); break;
+      default: break;
+    }
+    return sorted;
+  }
+
+  function renderGrid() {
+    const grid = document.getElementById('productGrid');
+    const filtered = sortList(PRODUCTS.filter(matches));
+    document.getElementById('resultCount').textContent = `${filtered.length} product${filtered.length !== 1 ? 's' : ''} found`;
+
+    if (!filtered.length) {
+      grid.innerHTML = `<div class="empty-state">
+        <div class="big-emoji">🥀</div>
+        <h3>No products match your filters</h3>
+        <p>Try clearing a filter or searching something else.</p>
+      </div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(p => `
+      <div class="polaroid">
+        <span class="tape"></span>
+        ${p.badge ? `<span class="badge ${p.badge}">${p.badge}</span>` : ''}
+        <a href="product.html?id=${p.id}" class="card-link" aria-label="${p.name}"></a>
+        <div class="thumb-wrap">${productMedia(p, true)}</div>
+        <div class="cat-label">${p.category}</div>
+        <h4>${p.name}</h4>
+        <div class="price-row"><span class="price">$${p.price}</span><span class="rating">★ ${p.rating}</span></div>
+        <button class="btn btn-outline-light btn-sm quick-add" data-id="${p.id}">Quick add to cart</button>
+      </div>`).join('');
+
+    grid.querySelectorAll('.quick-add').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = getProduct(btn.dataset.id);
+        addToCart(p.id, p.sizes[0], 1);
+        showToast(`${p.name} added to your cart 🧺`);
+      });
+    });
+  }
+
+  if (state.search) document.getElementById('quickSearch').value = state.search;
+  renderGrid();
+</script>
+</body>
+</html>

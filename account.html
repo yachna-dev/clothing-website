@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Account — Clover Lane</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<main>
+  <div class="page-title-strip">
+    <h1>My Account</h1>
+    <p>Your details, your orders, all in one cozy corner.</p>
+  </div>
+
+  <section class="section" style="padding-top:14px;" id="accountSection"></section>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script>
+  renderHeader('account');
+  renderPetals(6);
+  renderFooter();
+
+  const user = currentUser();
+  const section = document.getElementById('accountSection');
+
+  if (!user) {
+    section.innerHTML = `
+      <div class="empty-state">
+        <div class="big-emoji">🔒</div>
+        <h3>You're not logged in</h3>
+        <p>Log in to view your account details.</p>
+        <a href="login.html" class="btn btn-primary">Log In</a>
+      </div>`;
+  } else {
+    section.innerHTML = `
+      <div class="account-layout">
+        <aside class="account-side">
+          <div class="avatar-circle">🌷</div>
+          <h3>${user.name}</h3>
+          <p>${user.email}</p>
+          <nav class="account-nav">
+            <button data-tab="profile" class="active">👤 Profile Details</button>
+            <button data-tab="orders">📦 Order History</button>
+            <button data-tab="address">🏡 Saved Address</button>
+            <button data-tab="wishlist">💌 Newsletter</button>
+          </nav>
+          <button class="btn btn-secondary btn-block" id="logoutBtn" style="margin-top:20px;">Log Out</button>
+        </aside>
+
+        <div class="account-main">
+          <div class="account-panel active" id="panel-profile">
+            <h2>Profile Details</h2>
+            <div class="form-success-banner" id="profileSuccess" style="display:none;">Details updated!</div>
+            <div class="info-grid">
+              <div class="field"><label>Full name</label><input type="text" id="editName" value="${user.name}"></div>
+              <div class="field"><label>Email</label><input type="email" id="editEmail" value="${user.email}" disabled></div>
+            </div>
+            <p style="font-size:0.85rem;color:var(--plum-soft);">Member since ${new Date(user.joined).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'})}</p>
+            <button class="btn btn-primary" id="saveProfileBtn">Save Changes</button>
+          </div>
+
+          <div class="account-panel" id="panel-orders">
+            <h2>Order History</h2>
+            <div id="ordersList"></div>
+          </div>
+
+          <div class="account-panel" id="panel-address">
+            <h2>Saved Address</h2>
+            <div class="info-grid">
+              <div class="field"><label>Street address</label><input type="text" id="addrStreet" value="${(user.addresses[0]&&user.addresses[0].street)||''}" placeholder="123 Clover Lane"></div>
+              <div class="field"><label>City</label><input type="text" id="addrCity" value="${(user.addresses[0]&&user.addresses[0].city)||''}" placeholder="Willowbrook"></div>
+              <div class="field"><label>State / Region</label><input type="text" id="addrState" value="${(user.addresses[0]&&user.addresses[0].state)||''}" placeholder="CA"></div>
+              <div class="field"><label>ZIP / Postal code</label><input type="text" id="addrZip" value="${(user.addresses[0]&&user.addresses[0].zip)||''}" placeholder="90210"></div>
+            </div>
+            <button class="btn btn-primary" id="saveAddressBtn">Save Address</button>
+          </div>
+
+          <div class="account-panel" id="panel-wishlist">
+            <h2>Newsletter Preferences</h2>
+            <p class="wishlist-hint">Get first access to new drops, seasonal sales, and cozy styling tips.</p>
+            <label class="filter-option"><input type="checkbox" checked> New arrivals</label>
+            <label class="filter-option"><input type="checkbox" checked> Sales & promos</label>
+            <label class="filter-option"><input type="checkbox"> Styling tips</label>
+            <button class="btn btn-primary" style="margin-top:14px;" id="savePrefsBtn">Save Preferences</button>
+          </div>
+        </div>
+      </div>`;
+
+    // tab switching
+    document.querySelectorAll('.account-nav button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.account-nav button').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.account-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      logOut();
+      showToast('Logged out — see you soon! 🌿');
+      setTimeout(() => window.location.href = 'index.html', 700);
+    });
+
+    document.getElementById('saveProfileBtn').addEventListener('click', () => {
+      const newName = document.getElementById('editName').value.trim();
+      if (!newName) return;
+      updateCurrentUser({ name: newName });
+      document.getElementById('profileSuccess').style.display = 'block';
+      showToast('Profile updated!');
+    });
+
+    document.getElementById('saveAddressBtn').addEventListener('click', () => {
+      const addr = {
+        street: document.getElementById('addrStreet').value.trim(),
+        city: document.getElementById('addrCity').value.trim(),
+        state: document.getElementById('addrState').value.trim(),
+        zip: document.getElementById('addrZip').value.trim()
+      };
+      updateCurrentUser({ addresses: [addr] });
+      showToast('Address saved!');
+    });
+
+    document.getElementById('savePrefsBtn').addEventListener('click', () => {
+      showToast('Preferences saved!');
+    });
+
+    // orders
+    const ordersList = document.getElementById('ordersList');
+    if (!user.orders || !user.orders.length) {
+      ordersList.innerHTML = `<div class="order-empty">
+        <div class="big-emoji" style="font-size:2rem;">📦</div>
+        <p>No orders yet — your first cozy package is just a click away.</p>
+        <a href="shop.html" class="btn btn-outline-light">Start Shopping</a>
+      </div>`;
+    } else {
+      ordersList.innerHTML = user.orders.map((o, idx) => `
+        <div class="order-row">
+          <span>Order #${1000 + user.orders.length - idx} · ${new Date(o.date).toLocaleDateString()} · ${o.items.reduce((n,i)=>n+i.qty,0)} items</span>
+          <strong>$${o.total}</strong>
+        </div>`).join('');
+    }
+  }
+</script>
+</body>
+</html>

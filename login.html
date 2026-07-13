@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Log In — Clover Lane</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<main>
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <h1>Welcome back 🌿</h1>
+      <p class="sub">Log in to view your account and past orders.</p>
+
+      <div class="form-error-banner" id="errorBanner"></div>
+
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="email">Email address</label>
+          <input type="email" id="email" required>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Log In</button>
+      </form>
+
+      <p class="auth-switch">New to Clover Lane? <a href="signup.html">Create an account</a></p>
+    </div>
+  </div>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script>
+  renderHeader();
+  renderPetals(6);
+  renderFooter();
+
+  if (currentUser()) window.location.href = 'account.html';
+
+  document.getElementById('loginForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const banner = document.getElementById('errorBanner');
+    banner.classList.remove('show');
+
+    const result = logIn(email, password);
+    if (!result.ok) {
+      banner.textContent = result.error;
+      banner.classList.add('show');
+      return;
+    }
+    showToast('Logged in — welcome back! 🌸');
+    setTimeout(() => window.location.href = 'account.html', 700);
+  });
+</script>
+</body>
+</html>
