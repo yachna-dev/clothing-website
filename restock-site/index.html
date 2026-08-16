@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home — Restock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</head>
+<body data-page="home">
+
+<div class="bg-fx">
+  <div class="grid"></div>
+  <div class="glow g1"></div>
+  <div class="glow g2"></div>
+  <div class="scan"></div>
+</div>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">R</div>
+      <div class="name">Restock<small>Demand &amp; Auto-Order</small></div>
+    </div>
+    <nav class="nav" id="navDesktop"></nav>
+    <div class="nav-foot">Kirana Stores Pvt · Sector 12<br>Synced 2 min ago</div>
+  </aside>
+
+  <div style="flex:1;min-width:0;">
+    <div class="topbar">
+      <div class="brand"><div class="mark">R</div><div class="name">Restock</div></div>
+      <div class="hamburger" onclick="toggleDrawer(true)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </div>
+    </div>
+
+    <main class="main">
+<div class="page active">
+
+  <div class="hero">
+    <div>
+      <span class="eyebrow">Micro-Retail Inventory &amp; Demand Predictor</span>
+      <h1>Never run out of what<br>sells. Never over-order<br>what <em>doesn't</em>.</h1>
+      <p class="lead">Restock watches every sale in your shop, learns what moves fast and what sits on the shelf, and quietly places supplier orders before you'd even notice a gap — critical items instantly, slow movers in efficient batches.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="dashboard.html">Open dashboard</a>
+        <a class="btn ghost" href="orders.html">See auto-ordering</a>
+      </div>
+      <div class="feat-list">
+        <div class="feat"><div class="fic" id="ficBolt"></div><div><b>Instant critical reorders</b><span>Fast-selling items trigger a supplier order the moment stock dips below threshold.</span></div></div>
+        <div class="feat"><div class="fic" id="ficClock"></div><div><b>Smart batching for slow movers</b><span>Low-demand items wait until 10–12 units are needed, so you're not paying for tiny deliveries.</span></div></div>
+        <div class="feat"><div class="fic" id="ficChart"></div><div><b>Demand you can see coming</b><span>A rolling read on last week's sales tells you what to reorder before the week starts.</span></div></div>
+      </div>
+    </div>
+    <div class="receipt-wrap">
+      <div class="receipt-head"><h3><span class="live-dot"></span>Live sales — Sector 12 store</h3><span class="tag green">Today</span></div>
+      <div class="receipt-strip"><div class="receipt-lines" id="homeReceipt"></div></div>
+    </div>
+  </div>
+
+  <div class="landing-section">
+    <div class="section-title">How stock moves through Restock</div>
+    <p class="section-sub">Three steps, running continuously in the background of your shop day.</p>
+    <div class="grid g-3">
+      <div class="card"><div class="tag amber" style="margin-bottom:12px"><span class="dot"></span>Step 1</div><h3>A sale happens</h3><p class="sub">Every checkout — billed or logged manually — drops the item's count in real time and updates its demand trend.</p></div>
+      <div class="card"><div class="tag amber" style="margin-bottom:12px"><span class="dot"></span>Step 2</div><h3>Restock checks demand</h3><p class="sub">Fast movers are flagged critical. Slow movers are left to accumulate need until a batch order makes sense.</p></div>
+      <div class="card"><div class="tag amber" style="margin-bottom:12px"><span class="dot"></span>Step 3</div><h3>The order sends itself</h3><p class="sub">Critical items go to the supplier immediately. Batched items send once the quantity crosses ~10–12 units.</p></div>
+    </div>
+  </div>
+
+  <div class="landing-section">
+    <div class="section-title">Built for the shop floor, not a spreadsheet</div>
+    <p class="section-sub">One screen for what's selling, what's low, and what's already on its way.</p>
+    <div class="grid g-2">
+      <div class="card">
+        <h3>This week's top movers</h3><p class="sub">By units sold, last 7 days</p>
+        <div class="chart-box"><canvas id="homeTopChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Stock health right now</h3><p class="sub">Across 12 tracked SKUs</p>
+        <div class="chart-box"><canvas id="homeHealthChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="land">
+    <span>Restock · Micro-Retail Inventory &amp; Demand Predictor</span>
+    <span>Designed for small shop owners, not warehouse chains</span>
+  </footer>
+  <script>
+    document.getElementById('ficBolt').innerHTML = ICONS.bolt;
+    document.getElementById('ficClock').innerHTML = ICONS.clock;
+    document.getElementById('ficChart').innerHTML = ICONS.chart;
+  </script>
+</div>
+    </main>
+  </div>
+</div>
+
+<div class="mobile-drawer" id="drawer">
+  <div class="backdrop" onclick="toggleDrawer(false)"></div>
+  <div class="panel">
+    <div style="display:flex;align-items:center;">
+      <div class="brand"><div class="mark">R</div><div class="name">Restock</div></div>
+      <div class="close-drawer" onclick="toggleDrawer(false)">✕</div>
+    </div>
+    <nav class="nav" id="navMobile"></nav>
+    <div class="nav-foot">Kirana Stores Pvt · Sector 12</div>
+  </div>
+</div>
+
+<div class="tabbar" id="tabbar"></div>
+
+</body>
+</html>

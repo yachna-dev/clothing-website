@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suppliers — Restock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</head>
+<body data-page="suppliers">
+
+<div class="bg-fx">
+  <div class="grid"></div>
+  <div class="glow g1"></div>
+  <div class="glow g2"></div>
+  <div class="scan"></div>
+</div>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">R</div>
+      <div class="name">Restock<small>Demand &amp; Auto-Order</small></div>
+    </div>
+    <nav class="nav" id="navDesktop"></nav>
+    <div class="nav-foot">Kirana Stores Pvt · Sector 12<br>Synced 2 min ago</div>
+  </aside>
+
+  <div style="flex:1;min-width:0;">
+    <div class="topbar">
+      <div class="brand"><div class="mark">R</div><div class="name">Restock</div></div>
+      <div class="hamburger" onclick="toggleDrawer(true)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </div>
+    </div>
+
+    <main class="main">
+<div class="page active">
+
+  <div class="page-head">
+    <div><span class="eyebrow">Suppliers</span><h1>Your supply network</h1><p>Who Restock talks to automatically, and how reliable they've been.</p></div>
+    <button class="btn primary" onclick="alert('Supplier onboarding form would open here.')">+ Add supplier</button>
+  </div>
+  <div class="grid g-2" id="supplierGrid"></div>
+</div>
+    </main>
+  </div>
+</div>
+
+<div class="mobile-drawer" id="drawer">
+  <div class="backdrop" onclick="toggleDrawer(false)"></div>
+  <div class="panel">
+    <div style="display:flex;align-items:center;">
+      <div class="brand"><div class="mark">R</div><div class="name">Restock</div></div>
+      <div class="close-drawer" onclick="toggleDrawer(false)">✕</div>
+    </div>
+    <nav class="nav" id="navMobile"></nav>
+    <div class="nav-foot">Kirana Stores Pvt · Sector 12</div>
+  </div>
+</div>
+
+<div class="tabbar" id="tabbar"></div>
+
+</body>
+</html>

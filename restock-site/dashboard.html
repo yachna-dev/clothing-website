@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Restock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</head>
+<body data-page="dashboard">
+
+<div class="bg-fx">
+  <div class="grid"></div>
+  <div class="glow g1"></div>
+  <div class="glow g2"></div>
+  <div class="scan"></div>
+</div>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">R</div>
+      <div class="name">Restock<small>Demand &amp; Auto-Order</small></div>
+    </div>
+    <nav class="nav" id="navDesktop"></nav>
+    <div class="nav-foot">Kirana Stores Pvt · Sector 12<br>Synced 2 min ago</div>
+  </aside>
+
+  <div style="flex:1;min-width:0;">
+    <div class="topbar">
+      <div class="brand"><div class="mark">R</div><div class="name">Restock</div></div>
+      <div class="hamburger" onclick="toggleDrawer(true)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </div>
+    </div>
+
+    <main class="main">
+<div class="page active">
+
+  <div class="page-head">
+    <div><span class="eyebrow">Dashboard</span><h1>Good afternoon</h1><p>Here's how the shop is trending today, and what needs your attention.</p></div>
+    <button class="btn primary" onclick="simulateSale()">Simulate a sale</button>
+  </div>
+
+  <div class="grid g-kpi" style="margin-bottom:18px;">
+    <div class="card kpi"><div class="icon" style="background:var(--green-dim);color:var(--green)" id="icBolt1"></div><div class="label">Today's revenue</div><div class="val">₹18,640</div><div class="delta up">▲ 12.4% vs yesterday</div></div>
+    <div class="card kpi"><div class="icon" style="background:var(--amber-dim);color:var(--amber)" id="icAlert1"></div><div class="label">Items below threshold</div><div class="val" id="kpiLow">-</div><div class="delta down">▲ 2 since morning</div></div>
+    <div class="card kpi"><div class="icon" style="background:var(--red-dim);color:var(--red)" id="icAlert2"></div><div class="label">Critical — reorder now</div><div class="val" id="kpiCrit">-</div><div class="delta down">Needs action</div></div>
+    <div class="card kpi"><div class="icon" style="background:var(--surface-3);color:var(--text)" id="icTruck1"></div><div class="label">Pending supplier orders</div><div class="val" id="kpiPending">-</div><div class="delta up">On track</div></div>
+  </div>
+
+  <div class="grid g-2" style="margin-bottom:18px;">
+    <div class="card">
+      <h3>Sales &amp; predicted demand</h3><p class="sub">Actual sales vs. what Restock predicts you'll need next week</p>
+      <div class="chart-box tall"><canvas id="dashTrendChart"></canvas></div>
+      <div class="legend"><span><i style="background:var(--green)"></i>Actual sales</span><span><i style="background:var(--amber)"></i>Predicted demand</span></div>
+    </div>
+    <div class="card">
+      <h3>Live order feed</h3><p class="sub">Auto-orders as they happen</p>
+      <div class="feed" id="dashFeed"></div>
+    </div>
+  </div>
+
+  <div class="grid g-2">
+    <div class="card">
+      <h3>Reorder before the week starts</h3><p class="sub">Predicted top picks based on last 7 days</p>
+      <div class="table-wrap"><table><thead><tr><th>Item</th><th>Weekly velocity</th><th>Stock</th><th></th></tr></thead><tbody id="dashReorderBody"></tbody></table></div>
+    </div>
+    <div class="card">
+      <h3>Category mix — this week</h3><p class="sub">Share of units sold</p>
+      <div class="chart-box"><canvas id="dashCatChart"></canvas></div>
+    </div>
+  </div>
+  <script>
+    document.getElementById('icBolt1').innerHTML = ICONS.bolt;
+    document.getElementById('icAlert1').innerHTML = ICONS.alert;
+    document.getElementById('icAlert2').innerHTML = ICONS.alert;
+    document.getElementById('icTruck1').innerHTML = ICONS.truck;
+  </script>
+</div>
+    </main>
+  </div>
+</div>
+
+<div class="mobile-drawer" id="drawer">
+  <div class="backdrop" onclick="toggleDrawer(false)"></div>
+  <div class="panel">
+    <div style="display:flex;align-items:center;">
+      <div class="brand"><div class="mark">R</div><div class="name">Restock</div></div>
+      <div class="close-drawer" onclick="toggleDrawer(false)">✕</div>
+    </div>
+    <nav class="nav" id="navMobile"></nav>
+    <div class="nav-foot">Kirana Stores Pvt · Sector 12</div>
+  </div>
+</div>
+
+<div class="tabbar" id="tabbar"></div>
+
+</body>
+</html>
